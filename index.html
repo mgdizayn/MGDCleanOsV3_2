@@ -16,6 +16,8 @@
 :root{--bg:#0a0f1f;--card:rgba(255,255,255,.06);--card-b:rgba(255,255,255,.1);--text:#e8ecf8;--dim:#8d97b5;--a1:#6366f1;--a2:#14b8a6;--ok:#10b981;--err:#ef4444;--warn:#f59e0b;--r:22px;--grad:linear-gradient(135deg,var(--a1),var(--a2));--font:'DM Sans',system-ui,sans-serif;--disp:'Syne',var(--font)}
 [data-theme=light]{--bg:#eef2fb;--card:rgba(255,255,255,.75);--card-b:rgba(99,102,241,.15);--text:#1e293b;--dim:#64748b}
 html,body{height:100%}
+/* Telefonun yazı büyütme ayarı başlığı bozmasın */
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 body{font-family:var(--font);background:var(--bg);color:var(--text);display:flex;flex-direction:column;min-height:100dvh;overflow-x:hidden;position:relative;transition:background .4s,color .4s}
 body::before,body::after{content:'';position:fixed;width:340px;height:340px;border-radius:50%;filter:blur(90px);opacity:.35;z-index:0;pointer-events:none;animation:float 14s ease-in-out infinite}
 body::before{background:var(--a1);top:-110px;left:-90px}
@@ -26,15 +28,38 @@ body::after{background:var(--a2);bottom:-120px;right:-100px;animation-delay:-7s}
 .brand{display:flex;align-items:center;gap:10px;min-width:0;flex:1 1 auto}
 .brand>div{min-width:0}
 .brand img{width:36px;height:36px;border-radius:10px}
-.title{font-family:var(--disp);font-weight:800;font-size:16px;white-space:nowrap}
+.title{font-family:var(--disp);font-weight:800;font-size:16px;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
 .subtitle{font-size:11px;color:var(--dim);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.hd-r{display:flex;align-items:center;gap:8px;flex:0 0 auto}
-.status-pill{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;background:var(--card);border:1px solid var(--card-b);border-radius:99px;font-size:12px;font-weight:500}
-.dot{width:8px;height:8px;border-radius:50%;background:var(--warn);box-shadow:0 0 8px var(--warn);animation:pulse 1.5s infinite}
+.hd-r{display:flex;align-items:center;gap:8px;flex:0 0 auto;min-width:0;max-width:54%}
+.status-pill{display:inline-flex;align-items:center;gap:6px;min-width:0;padding:6px 12px;background:var(--card);border:1px solid var(--card-b);border-radius:99px;font-size:12px;font-weight:500}
+#status-text{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dot{flex:0 0 auto;width:8px;height:8px;border-radius:50%;background:var(--warn);box-shadow:0 0 8px var(--warn);animation:pulse 1.5s infinite}
 .status-pill.connected .dot{background:var(--ok);box-shadow:0 0 8px var(--ok)}
 .status-pill.error .dot{background:var(--err);box-shadow:0 0 8px var(--err)}
 @keyframes pulse{50%{opacity:.4;transform:scale(.8)}}
-.theme-toggle{width:34px;height:34px;border-radius:50%;border:1px solid var(--card-b);background:var(--card);font-size:16px;cursor:pointer;color:var(--text)}
+.theme-toggle{flex:0 0 auto;width:34px;height:34px;border-radius:50%;border:1px solid var(--card-b);background:var(--card);font-size:16px;cursor:pointer;color:var(--text)}
+/* dar ekranlar (320–400 px): başlık ve rozet küçülür, üst üste binmez */
+@media(max-width:400px){
+.app-header{gap:8px;padding-left:12px;padding-right:12px}
+.brand{gap:8px}
+.brand img{width:32px;height:32px;border-radius:9px}
+.title{font-size:14px}
+.subtitle{font-size:10.5px}
+.hd-r{gap:6px}
+.status-pill{padding:5px 9px;font-size:10.5px;gap:5px}
+.theme-toggle{width:30px;height:30px;font-size:14px}
+}
+/* çok dar ekranlar (≤340 px, örn. küçük telefonlar) */
+@media(max-width:340px){
+.app-header{gap:6px;padding-left:10px;padding-right:10px}
+.brand{gap:6px}
+.brand img{width:30px;height:30px}
+.title{font-size:13px}
+.subtitle{font-size:10px}
+.hd-r{gap:5px;max-width:52%}
+.status-pill{padding:5px 8px;font-size:10px;gap:4px}
+.theme-toggle{width:28px;height:28px;font-size:13px}
+}
 .stepper{display:none;justify-content:center;gap:6px;padding:14px 16px 0}
 .stepper.on{display:flex}
 .stepper span{flex:1;max-width:80px;text-align:center;font-size:10.5px;color:var(--dim);position:relative;padding-top:12px}

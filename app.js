@@ -113,11 +113,11 @@ let istekZinciri = Promise.resolve(); // istekler sırayla gider (cevapta istek 
 
 function mqttBaglan() {
   if (typeof mqtt === 'undefined') {
-    uiDurumGuncelle('error', '🔴 MQTT kütüphanesi yüklenemedi');
+    uiDurumGuncelle('error', 'Kütüphane yüklenemedi');
     return;
   }
   if (State.mqttClient) return; // zaten var, mqtt.js kendi yeniden bağlanır
-  uiDurumGuncelle('connecting', '🟡 Bağlanıyor');
+  uiDurumGuncelle('connecting', 'Bağlanıyor');
   try {
     const client = mqtt.connect(CONFIG.MQTT_BROKER, {
       clientId: DEV_ID,
@@ -129,7 +129,7 @@ function mqttBaglan() {
 
     client.on('connect', () => {
       State.mqttBagli = true;
-      uiDurumGuncelle('connected', '🟢 Bağlı');
+      uiDurumGuncelle('connected', 'Bağlı');
       client.subscribe(`${CONFIG.TOPIC_CEVAP_BASE}${DEV_ID}`, (err) => {
         if (err) console.error('[MQTT] Abonelik hatası:', err);
       });
@@ -142,16 +142,16 @@ function mqttBaglan() {
       if (bekleyenIstek) bekleyenIstek.resolve(data);
     });
 
-    const koptu = () => { State.mqttBagli = false; uiDurumGuncelle('connecting', '🟡 Yeniden bağlanıyor'); };
+    const koptu = () => { State.mqttBagli = false; uiDurumGuncelle('connecting', 'Bağlanıyor'); };
     client.on('offline', koptu);
     client.on('close', koptu);
     client.on('error', (err) => {
       console.error('[MQTT] Hata:', err);
-      uiDurumGuncelle('error', '🔴 Bağlantı hatası');
+      uiDurumGuncelle('error', 'Bağlantı hatası');
     });
   } catch (err) {
     console.error('[MQTT] Bağlantı hatası:', err);
-    uiDurumGuncelle('error', '🔴 MQTT hatası');
+    uiDurumGuncelle('error', 'MQTT hatası');
   }
 }
 
