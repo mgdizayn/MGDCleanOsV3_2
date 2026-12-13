@@ -659,9 +659,18 @@ function eventListenerlariBaslat() {
 }
 
 async function swKaydet() {
-  if ('serviceWorker' in navigator) {
-    try { await navigator.serviceWorker.register('./sw.js'); } catch (err) { console.error('[SW] Kayıt hatası:', err); }
-  }
+  if (!('serviceWorker' in navigator)) return;
+  try {
+    const kayit = await navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' });
+    kayit.update().catch(() => {});
+    /* Yeni sürüm devreye girdiğinde sayfayı bir kez yenile (eski HTML kalmasın) */
+    let yenilendi = false;
+    navigator.serviceWorker.addEventListener('controllerchange', () => {
+      if (yenilendi) return;
+      yenilendi = true;
+      location.reload();
+    });
+  } catch (err) { console.error('[SW] Kayıt hatası:', err); }
 }
 
 async function baslat() {

@@ -1,9 +1,9 @@
 /* ══════════════════════════════════════════════════════
-MGD CleanOS — Service Worker v3.3
+MGD CleanOS — Service Worker v3.5
 Mustafa GÜNEŞDOĞDU / MGDizayn
 Nazilli Devlet Hastanesi Bilgi İşlem 2026
 ═══════════════════════════════════════════════════════ */
-const CACHE_VERSION = 'mgd-cleanos-v3.4.1';
+const CACHE_VERSION = 'mgd-cleanos-v3.5.0';
 
 const SHELL_URLS = [
   './',
@@ -65,6 +65,12 @@ self.addEventListener('fetch', event => {
   if (BYPASS_PATTERNS.some(p => url.includes(p))) return;
   if (event.request.method !== 'GET') return;
 
+  /* HTML ve uygulama kodu her zaman ağdan gelsin; çevrimdışıysa cache'ten.
+     Böylece yeni sürüm yüklendiğinde telefon eski sayfayı göstermez. */
+  if (isDokumanRequest(event.request)) {
+    event.respondWith(networkFirst(event.request));
+    return;
+  }
   if (isShellRequest(event.request)) {
     event.respondWith(cacheFirst(event.request));
     return;
@@ -89,7 +95,7 @@ async function cacheFirst(request) {
 
 async function networkFirst(request) {
   try {
-    const response = await fetch(request);
+    const response = await fetch(request, { cache: 'no-store' });
     if (response.ok) {
       const cache = await caches.open(CACHE_VERSION);
       cache.put(request, response.clone());
@@ -112,13 +118,25 @@ async function offlineFallback(request) {
   });
 }
 
+/* Sayfa, HTML, JS, CSS ve manifest: ağ öncelikli */
+function isDokumanRequest(request) {
+  if (request.mode === 'navigate') return true;
+  const url = new URL(request.url);
+  if (url.origin !== self.location.origin) return false;
+  return (
+    url.pathname.endsWith('/') ||
+    url.pathname.endsWith('.html') ||
+    url.pathname.endsWith('.js') ||
+    url.pathname.endsWith('.css') ||
+    url.pathname.endsWith('/manifest.json')
+  );
+}
+
 function isShellRequest(request) {
   const url = new URL(request.url);
   return (
-    url.pathname.endsWith('/') ||
-    url.pathname.endsWith('/index.html') ||
-    url.pathname.endsWith('/manifest.json') ||
     url.pathname.endsWith('.png') ||
+    url.pathname.endsWith('.ico') ||
     SHELL_URLS.some(s => url.pathname.endsWith(new URL(s, self.location.href).pathname))
   );
 }
